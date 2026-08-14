@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบรอสเตอร์ทีมแอดมิน · Mersi Clinic</title>
+<meta name="description" content="ระบบจัดวันทำงาน–วันหยุดทีมแอดมินอัตโนมัติ บน Google Sheets + Apps Script">
+<meta name="theme-color" content="#8B9B7E">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="ระบบรอสเตอร์ทีมแอดมิน · Mersi Clinic">
+<meta property="og:description" content="จัดวันหยุดทั้งเดือนด้วยปุ่มเดียว · ยื่นขอวันหยุดออนไลน์ · สถิติความยุติธรรม">
+<meta property="og:image" content="assets/bg-mersi.jpg">
+<meta property="og:type" content="website">
+
+<!-- ==========================================================
+     ลิงก์ Web App — แก้ 2 ที่เมื่อ Deploy version ใหม่
+       1) meta refresh ด้านล่างนี้
+       2) ตัวแปร WEB_APP_URL ในแท็ก <script> ท้ายไฟล์
+     ========================================================== -->
+<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzxIPaD2nmRiQOixCigiu4PF_ph1QMCb29oMTBliopYK4okp5lPZhsAHdDllEUfVjPr/exec">
+<link rel="canonical" href="https://script.google.com/macros/s/AKfycbzxIPaD2nmRiQOixCigiu4PF_ph1QMCb29oMTBliopYK4okp5lPZhsAHdDllEUfVjPr/exec">
+
+<link rel="icon" type="image/png" href="assets/logo-mersi.png">
+<link rel="apple-touch-icon" href="assets/logo-mersi.png">
+<link rel="preload" as="image" href="assets/bg-mersi.jpg">
+<style>
+:root{
+  --sage:#8B9B7E; --sage-dark:#6B7C60; --sage-soft:#EDF1EC;
+  --cream:#F3F2E7; --ink:#3A4136; --muted:#7C8476; --line:rgba(107,124,96,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--cream) url("assets/bg-mersi.jpg") center/cover no-repeat fixed;
+  color:var(--ink);line-height:1.6;
+  font-family:"Sarabun","Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;
+  position:relative}
+
+/* ม่านนวล ๆ กลางจอ — กลบโลโก้ที่อยู่กลางภาพพื้นหลัง ไม่ให้ตีกับโลโก้บนการ์ด */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 62% 58% at 50% 50%,
+    rgba(243,242,231,.86) 0%, rgba(243,242,231,.62) 38%,
+    rgba(243,242,231,.22) 62%, rgba(243,242,231,0) 82%)}
+.card{position:relative;z-index:1}
+
+.card{
+  width:100%;max-width:400px;
+  background:rgba(255,255,255,.80);
+  -webkit-backdrop-filter:blur(18px) saturate(115%);
+  backdrop-filter:blur(18px) saturate(115%);
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:26px;padding:38px 30px 32px;
+  box-shadow:0 20px 60px rgba(74,86,66,.20), 0 2px 8px rgba(74,86,66,.08)}
+
+.logo{width:104px;height:104px;display:block;margin:0 auto 22px}
+
+h1{font-size:19px;font-weight:600;margin:0 0 6px;letter-spacing:-.2px;color:var(--sage-dark)}
+p.lead{color:var(--muted);font-size:14px;margin:0 0 24px}
+
+.spin{width:24px;height:24px;margin:0 auto 20px;border-radius:50%;
+  border:3px solid rgba(139,155,126,.22);border-top-color:var(--sage);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:rgba(139,155,126,.22)}}
+
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--sage);color:#fff;
+  text-decoration:none;padding:14px 28px;border-radius:14px;font-weight:700;font-size:16px;
+  box-shadow:0 8px 22px rgba(139,155,126,.38);transition:.18s}
+.cta:hover{background:var(--sage-dark);transform:translateY(-1px);box-shadow:0 10px 26px rgba(107,124,96,.42)}
+.cta:active{transform:translateY(0)}
+
+.hint{font-size:12.5px;color:var(--muted);margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.hint a{color:var(--muted)}
+.hint a:hover{color:var(--sage-dark)}
+
+@media(max-width:600px){
+  body{background-attachment:scroll;padding:18px}
+  .card{padding:32px 22px 26px;border-radius:22px}
+  .logo{width:88px;height:88px;margin-bottom:18px}
+  h1{font-size:17.5px}
+}
+</style>
+</head>
+<body>
+
+<main class="card">
+  <img class="logo" src="assets/logo-mersi.png" alt="Mersi Clinic" width="400" height="400">
+  <div class="spin" aria-hidden="true"></div>
+  <h1>กำลังเข้าสู่ระบบรอสเตอร์ทีมแอดมิน…</h1>
+  <p class="lead">ถ้าหน้าไม่เปลี่ยนภายใน 2–3 วินาที กดปุ่มด้านล่างได้เลยครับ</p>
+  <a class="cta" id="openApp" href="https://script.google.com/macros/s/AKfycbzxIPaD2nmRiQOixCigiu4PF_ph1QMCb29oMTBliopYK4okp5lPZhsAHdDllEUfVjPr/exec">เข้าใช้งานระบบ →</a>
+  <p class="hint">
+    ต้องล็อกอินด้วยบัญชี Google แล้วใส่ PIN ส่วนตัว · PIN เริ่มต้น 1234<br>
+    <a href="https://github.com/mersiclinicthailand/AdminRoster">ซอร์สโค้ดและคู่มือบน GitHub</a>
+  </p>
+</main>
+
+<script>
+/* ==========================================================
+   ลิงก์ Web App — แก้ที่บรรทัดเดียวนี้ (และที่ meta refresh ด้านบน)
+   ========================================================== */
+var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzxIPaD2nmRiQOixCigiu4PF_ph1QMCb29oMTBliopYK4okp5lPZhsAHdDllEUfVjPr/exec";
+
+document.getElementById('openApp').href = WEB_APP_URL;
+/* ส่ง query string เดิมต่อไปด้วย เช่น ?tab=stats */
+var q = location.search.replace(/^\?/, '');
+location.replace(WEB_APP_URL + (q ? (WEB_APP_URL.indexOf('?') > -1 ? '&' : '?') + q : ''));
+</script>
+</body>
+</html>
